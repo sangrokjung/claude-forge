@@ -21,6 +21,12 @@
       "description": "Parallel Search MCP for web search and URL content retrieval. Queries and requested URLs are sent to Parallel.ai.",
       "when_to_use": "Web search and URL content retrieval without an API key. Useful when you don't want to manage search-provider credentials."
     },
+    "healthvietnam": {
+      "type": "http",
+      "url": "https://healthvietnam.com/mcp",
+      "description": "Open-access read-only medical directory, ICD-10 lookup, and 16 WHO Asia-Pacific clinical calculators via Streamable HTTP (no auth; informational only, do not send PHI).",
+      "when_to_use": "Looking up evidence-based health reference guides, ICD-10 codes, or WHO Asia-Pacific clinical tools without managing API credentials."
+    },
     "github": {
       "type": "stdio",
       "command": "npx",
