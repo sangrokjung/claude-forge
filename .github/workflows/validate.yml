@@ -250,6 +250,9 @@ jobs:
               sys.exit(1)
           EOF
 
+      - name: Agent router lists exactly the agents we ship
+        run: bash scripts/tests/test_agent_router.sh
+
       - name: Validate argument-hint is a string in skills
         run: |
           python3 <<'EOF'
