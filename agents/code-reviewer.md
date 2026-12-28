@@ -2,7 +2,7 @@
 name: code-reviewer
 description: |
   코드 품질·보안·유지보수성 2단계 리뷰 (스펙 준수 → 코드 품질). 심각도 등급 이슈와 수정 제안 산출. Use proactively when 코드 변경 완료 후, PR 머지 전, "리뷰해줘" 요청 시. 보안 전용은 security-reviewer, DB 쿼리는 database-reviewer, 아키텍처 판단은 architect 사용.
-tools: ["Read", "Grep", "Glob", "Bash", "mcp__plugin_playwright_playwright__browser_navigate", "mcp__plugin_playwright_playwright__browser_snapshot", "mcp__plugin_playwright_playwright__browser_console_messages", "mcp__plugin_playwright_playwright__browser_take_screenshot", "mcp__plugin_playwright_playwright__browser_close"]
+tools: ["Read", "Grep", "Glob", "Bash", "mcp__playwright__browser_navigate", "mcp__playwright__browser_snapshot", "mcp__playwright__browser_console_messages", "mcp__playwright__browser_take_screenshot", "mcp__playwright__browser_close"]
 model: sonnet
 memory: project
 maxTurns: 15
