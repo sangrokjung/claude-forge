@@ -82,7 +82,7 @@ run_command "여러 공백과 개행 정규화" BLOCK $'  rm\t-rf\n/  ' "$DESTRU
 for command in 'env' 'printenv | sort' 'set' 'export -p' 'export -p | sort' \
                'echo $API_KEY' 'echo $APP_SECRET' 'echo $APP_TOKEN' 'echo $PASSWORD' \
                'echo $PASSWD' 'echo $API' 'echo $CREDENTIAL' 'echo $AWS_REGION' \
-               'cat .env' 'cat .netrc' 'cat credentials' 'cat /home/example/.ssh/id_rsa' \
+               'cat .env' 'cat .env.local' 'cat .netrc' 'cat credentials' 'cat /home/example/.ssh/id_rsa' \
                'cat seed.txt' 'cat wallet.json' 'cat keystore'; do
   run_command "$command" BLOCK "$command" "$SECRET"
 done
@@ -111,7 +111,8 @@ done
 for command in 'eval "$command"' 'exec ls' 'source /dev/stdin' 'bash -c "$(id)"' \
                'sh -c "$(id)"' 'printf example | sh' 'printf example | bash' \
                'printf example | zsh' 'printf example > /dev/sda' \
-               'printf example > /dev/nvme0n1' 'base64 -d input.txt | bash'; do
+               'printf example > /dev/nvme0n1' 'base64 -d input.txt | bash' \
+               '`echo $(id)`'; do
   run_command "$command" BLOCK "$command" "$INJECTION"
 done
 LONG_COMMAND="curl https://example.invalid/$(printf 'x%.0s' {1..220})"
