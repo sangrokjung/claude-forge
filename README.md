@@ -144,7 +144,7 @@ Here is everything bundled in Claude Forge, explained in plain language:
 | **Agents** (specialist colleagues) | 16 | Each one is an AI focused on a single job — planner, architect, security checker, test guide, database expert, adversarial reviewer, and more. Claude calls the right one automatically. |
 | **Commands** (shortcut buttons) | 35 | Type `/plan` and Claude creates a full implementation plan. Type `/tdd` and it writes tests first, then code. All 35 are pre-built shortcuts for common developer tasks. |
 | **Skills** (saved procedures) | 33 | Step-by-step playbooks Claude follows automatically — like a recipe it has memorized. `loop-forge` turns any repetitive task into a reusable slash command in seconds; `review-loop` runs the maker≠checker verification cycle. |
-| **Hooks** (silent safety checks) | 22 built-in + 9 opt-in examples | These run before and after every action Claude takes. They block leaked passwords, dangerous database commands, and unsafe remote scripts — and, new in v4.0, they auto-resume a session after a retryable API error and nudge you when you're stuck editing the same file. Covers 21 lifecycle events. |
+| **Hooks** (silent safety checks) | 22 built-in + 9 opt-in examples | These run before and after every action Claude takes. They block leaked passwords, dangerous database commands, and unsafe remote scripts — and, new in v4.0, they auto-resume a session after a retryable API error and nudge you when you're stuck editing the same file. Wires 9 lifecycle events; examples cover 9 events (16 distinct combined). |
 | **Rules** (behavior guidelines) | 14 | Written instructions Claude reads at the start of every session — coding style, security principles, git workflow conventions, when the verification loop is mandatory, and more. |
 | **MCP connections** (external tools) | 4 | Browser automation (Playwright), live library docs (context7), web page reader (jina-reader), and Chrome DevTools for performance audits. |
 
@@ -389,7 +389,7 @@ Every run also appends to `~/.claude/work-log/session-times.jsonl` (mode `600`, 
 
 #### Opt-in Examples (9 extra, v3.0+)
 
-9 additional `.example` files live in [`hooks/examples/`](hooks/examples/), one per event: PostCompact, PostToolUseFailure, PreCompact, StopFailure, SubagentStart, SubagentStop, TaskCreated, WorktreeCreate, WorktreeRemove. Full 21-event coverage; 27-event catalog: [`hooks/README.md`](hooks/README.md). To activate: rename `*.example` → `*.sh` and register in `settings.json`.
+9 additional `.example` files live in [`hooks/examples/`](hooks/examples/), one per event: PostCompact, PostToolUseFailure, PreCompact, StopFailure, SubagentStart, SubagentStop, TaskCreated, WorktreeCreate, WorktreeRemove. Wired events: 9; example events: 9; union: 16 distinct events; repository catalog: 28 events (12 listed only): [`hooks/README.md`](hooks/README.md). To activate: rename `*.example` → `*.sh` and register in `settings.json`.
 
 </details>
 
@@ -489,7 +489,7 @@ claude-forge/
   ├── commands/                  Slash commands (35 .md, 8 dirs moved to skills/)
   ├── docs/                      Screenshots, diagrams, policy docs (v3.0+ guides, incl. RELIABILITY.md / VERIFICATION-LOOP.md)
   ├── hooks/                     Event-driven shell scripts (22)
-  │   └── examples/              Opt-in .example samples for 21 lifecycle events (9)
+  │   └── examples/              Opt-in .example files for 9 events (9 files)
   ├── knowledge/                 Knowledge base entries
   ├── libs/                      Shared shell libraries hooks source (hook-guard.sh)
   ├── reference/                 Reference docs (+ agent-schema.json, ai-tell-taxonomy.md)

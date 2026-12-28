@@ -150,7 +150,7 @@ Claude Forge 包含的全部内容，用大白话说明：
 | **智能体**（专属 AI 助理） | 16 个 | 每个专注一个领域——规划师、架构师、安全检查员、测试向导、数据库专家、对抗式审查员等。Claude 会自动调用合适的那位。 |
 | **命令**（一键快捷指令） | 35 个 | 输入 `/plan`，Claude 就生成完整实施方案；输入 `/tdd`，先写测试再写代码。35 个预置快捷键，覆盖常见开发任务。 |
 | **技能**（操作步骤手册） | 32 套 | Claude 已经「背熟」的分步操作流程，会自动执行。`loop-forge` 能把任何重复任务在几秒内封装成可复用的斜杠命令，`review-loop` 负责跑对抗式验证循环。 |
-| **钩子**（自动安全检查程序） | 22 个内置 + 9 个可选示例 | 在 Claude 每次操作前后运行，自动拦截泄漏的密码、危险的数据库命令和不安全的远程脚本，v4.0 起还能在 API 报错后自动续接会话、在你反复卡在同一个文件时提醒你。覆盖 21 个生命周期事件。 |
+| **钩子**（自动安全检查程序） | 22 个内置 + 9 个可选示例 | 在 Claude 每次操作前后运行，自动拦截泄漏的密码、危险的数据库命令和不安全的远程脚本，v4.0 起还能在 API 报错后自动续接会话、在你反复卡在同一个文件时提醒你。已连接 9 个生命周期事件；示例涉及 9 个事件（去重合计 16 个）。 |
 | **规则文件**（行为准则） | 14 份 | 每次会话开始时 Claude 自动读取的书面规范——编码风格、安全原则、Git 工作流约定、对抗式验证循环何时强制启动等。 |
 | **MCP 服务器**（外部工具接入） | 4 个 | 浏览器自动化（Playwright）、实时库文档（context7）、网页内容读取（jina-reader）、Chrome 性能审计（chrome-devtools）。 |
 
@@ -226,7 +226,7 @@ Claude 会根据任务性质自动调用合适的智能体，你不需要手动�
 完整接线指南见 [`docs/RELIABILITY.md`](docs/RELIABILITY.md)。另外 v4.0 还新增了一个可选的 pre-commit
 密钥防泄漏脚本（`scripts/install-precommit.sh`），它和上面的钩子不同，是你自己安装到指定 git 仓库、保护提交安全的独立工具。
 
-额外 9 个可选示例钩子（覆盖 PreCompact、SubagentStart/Stop、WorktreeCreate/Remove 等更多事件）存放在 [`hooks/examples/`](hooks/examples/) 目录。完整 21 事件目录：[`hooks/README.md`](hooks/README.md)。启用方法：把 `*.example` 文件改名为 `*.sh`，然后在 `settings.json` 中注册。
+额外 9 个可选示例钩子（涉及 PreCompact、SubagentStart/Stop、WorktreeCreate/Remove 等事件）存放在 [`hooks/examples/`](hooks/examples/) 目录。已连接事件 9 个，示例涉及事件 9 个，去重合计 16 个；仓库目录列出 28 个事件，其中 12 个仅列名：[`hooks/README.md`](hooks/README.md)。启用方法：把 `*.example` 文件改名为 `*.sh`，然后在 `settings.json` 中注册。
 
 ---
 
@@ -595,7 +595,7 @@ claude-forge/
   ├── commands/                  斜杠命令（35 个 .md，8 个目录已迁移至 skills/）
   ├── docs/                      截图、图表、策略文档（含 RELIABILITY.md、VERIFICATION-LOOP.md）
   ├── hooks/                     事件驱动 shell 脚本（22 个）
-  │   └── examples/              21 个生命周期事件的可选示例（9 个）
+  │   └── examples/              9 个事件的可选示例（9 个文件）
   ├── knowledge/                 知识库条目
   ├── libs/                      钩子共用的 shell 库（hook-guard.sh）
   ├── reference/                 参考文档（含 agent-schema.json、ai-tell-taxonomy.md）

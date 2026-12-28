@@ -21,7 +21,17 @@ FAIL=0
 # Unique per run: the hooks write to fixed /tmp paths, so distinct ids are what
 # keeps repeated runs (and concurrent ones) from contaminating each other.
 RUN_ID="s5test$$-$(date +%s)"
-WORK="$(mktemp -d)"
+WORK=""
+cleanup() {
+    local rc=$?
+    trap - EXIT
+    [ -z "$WORK" ] || rm -rf -- "$WORK"
+    rm -f -- /tmp/claude-loop-detect-"${RUN_ID}"-*.jsonl \
+        /tmp/auto-verify-fix-"${RUN_ID}"-*
+    exit "$rc"
+}
+trap cleanup EXIT
+WORK="$(mktemp -d)" || exit 1
 
 ok()   { PASS=$((PASS + 1)); printf '  ok   %s\n' "$1"; }
 bad()  { FAIL=$((FAIL + 1)); printf '  FAIL %s\n     %s\n' "$1" "${2:-}"; }
