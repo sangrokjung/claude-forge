@@ -14,7 +14,7 @@ print_usage_and_exit() {
 Usage: install.sh [OPTIONS]
 
 Options:
-  --upgrade     Upgrade existing installation to v4.0 (preserves symlinks,
+  --upgrade     Upgrade existing installation to v4.0 (backs up replaced entries,
                 refreshes targets, prints breaking-change guidance).
   --dry-run     Show what would change without modifying files.
   -h, --help    Show this help message.
@@ -228,9 +228,9 @@ backup() {
         echo ""
         echo -e "${YELLOW}Existing ~/.claude found${NC}"
 
-        # Upgrade mode: skip wholesale move, just refresh symlinks in place
+        # Upgrade mode: skip wholesale move, back up only what gets replaced
         if [ "$UPGRADE_MODE" -eq 1 ]; then
-            echo "  Upgrade mode: preserving $CLAUDE_DIR (symlinks will be refreshed)."
+            echo "  Upgrade mode: entries the installer replaces are moved to $CLAUDE_DIR/.backup-<timestamp>/ first."
             return 0
         fi
 
@@ -244,8 +244,55 @@ backup() {
                 echo -e "${GREEN}Backed up to $backup_dir${NC}"
             fi
         else
-            echo "Skipping backup. Existing files may be overwritten."
+            echo "Keeping $CLAUDE_DIR in place. Entries the installer replaces are moved to $CLAUDE_DIR/.backup-<timestamp>/ first."
         fi
+    fi
+}
+
+# Folder this run moves replaced entries into. Claimed on first use.
+BACKUP_DIR=""
+
+# Vacate one destination without following links or discarding user content.
+backup_entry() {
+    local name="$1" dest="$CLAUDE_DIR/$1"
+    local base candidate suffix=1 first_backup=0
+    if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+        return 0
+    fi
+    if [ -L "$dest" ] && [ "$dest" -ef "$REPO_DIR/$name" ]; then
+        if [ "$DRY_RUN" -eq 1 ]; then
+            echo "  [DRY-RUN] would remove repository link: $dest"
+        else
+            rm "$dest"
+        fi
+        return 0
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+        echo "  [DRY-RUN] would move $dest -> $CLAUDE_DIR/.backup-<timestamp>/$name"
+        return 0
+    fi
+    if [ -z "$BACKUP_DIR" ]; then
+        base="$CLAUDE_DIR/.backup-$(date +%Y%m%d_%H%M%S)"
+        candidate="$base"
+        # mkdir claims the name atomically. Only an existing entry permits retry.
+        while ! (umask 077; mkdir -m 700 "$candidate") 2>/dev/null; do
+            if [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; then
+                echo "Cannot move $dest: unable to create backup directory $candidate" >&2
+                exit 1
+            fi
+            suffix=$((suffix + 1))
+            candidate="$base-$suffix"
+        done
+        BACKUP_DIR="$candidate"
+        first_backup=1
+    fi
+    if ! mv "$dest" "$BACKUP_DIR/$name"; then
+        echo "Cannot move $dest to $BACKUP_DIR/$name; installation stopped." >&2
+        exit 1
+    fi
+    if [ "$first_backup" -eq 1 ]; then
+        echo "  Backed up replaced entries to $BACKUP_DIR"
+        echo "  Restore an entry: remove its installed link/copy, then mv \"$BACKUP_DIR/<name>\" \"$CLAUDE_DIR/<name>\""
     fi
 }
 
@@ -287,11 +334,11 @@ link_files() {
                 echo "    (statusLine chip renderer will be disabled until then.)"
                 continue
             fi
+            backup_entry "$dir"
             if [ "$DRY_RUN" -eq 1 ]; then
                 echo "  [DRY-RUN] would refresh $dir/"
                 continue
             fi
-            rm -rf "$CLAUDE_DIR/$dir" 2>/dev/null || true
             if [ "$use_copy" = true ]; then
                 cp -r "$REPO_DIR/$dir" "$CLAUDE_DIR/$dir"
                 echo "  Copied: $dir/"
@@ -305,11 +352,11 @@ link_files() {
     # Files
     for file in settings.json; do
         if [ -f "$REPO_DIR/$file" ]; then
+            backup_entry "$file"
             if [ "$DRY_RUN" -eq 1 ]; then
                 echo "  [DRY-RUN] would refresh $file"
                 continue
             fi
-            rm -f "$CLAUDE_DIR/$file" 2>/dev/null || true
             if [ "$use_copy" = true ]; then
                 cp "$REPO_DIR/$file" "$CLAUDE_DIR/$file"
                 echo "  Copied: $file"

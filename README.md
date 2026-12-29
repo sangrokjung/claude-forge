@@ -567,7 +567,7 @@ LLM-readable install paths (root `INSTALL.md` + above-the-fold one-liner) and mu
 | **Skills/Commands Hybrid Policy** | Clear boundary documented at [`docs/SKILLS-VS-COMMANDS.md`](docs/SKILLS-VS-COMMANDS.md). |
 | **MCP Minimal (4 servers)** | Default set: `playwright` · `context7` · `jina-reader` · `chrome-devtools-mcp@0.23.0`. Legacy full set in [`mcp-servers.optional.json`](mcp-servers.optional.json). |
 | **CLAUDE.md Template** | New [`setup/CLAUDE.md.template`](setup/CLAUDE.md.template) with `@import` pattern. |
-| **Upgrade in One Command** | `./install.sh --upgrade` safely migrates v2.1 installs with backup and diff preview. |
+| **Upgrade in One Command** | `./install.sh --upgrade` moves what it replaces into a backup folder first ([details](MIGRATION.md)). `--dry-run` shows what would change. |
 
 ### Breaking Changes in v3.0
 

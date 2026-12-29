@@ -117,7 +117,7 @@ git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git
 cd claude-forge
 ./install.sh           # 全新安装
 # 或
-./install.sh --upgrade # 从 v2.1 安全迁移（含备份与差异预览）
+./install.sh --upgrade # 从 v2.1 迁移（被替换的内容会先移到备份文件夹）
 ```
 
 **Windows 用户：** 以管理员身份在 PowerShell 中运行 `.\install.ps1`。
@@ -347,7 +347,7 @@ LLM 可读安装路径（根目录 `INSTALL.md` + 置顶一行命令）及多渠
 | **技能/命令混合策略** | 清晰边界文档：[`docs/SKILLS-VS-COMMANDS.md`](docs/SKILLS-VS-COMMANDS.md)。 |
 | **MCP 最小化（4 个服务器）** | 默认集：`playwright` · `context7` · `jina-reader` · `chrome-devtools-mcp@0.23.0`。旧版完整集合存于 [`mcp-servers.optional.json`](mcp-servers.optional.json)。 |
 | **CLAUDE.md 模板** | 新增 [`setup/CLAUDE.md.template`](setup/CLAUDE.md.template)，支持 `@import` 模式。 |
-| **一键升级** | `./install.sh --upgrade` 支持从 v2.1 安全迁移，含备份和差异预览。 |
+| **一键升级** | `./install.sh --upgrade` 会先把被替换的内容移到备份文件夹（[详情](MIGRATION.md)）。`--dry-run` 可预览将要发生的更改。 |
 
 ### v3.0 破坏性变更
 

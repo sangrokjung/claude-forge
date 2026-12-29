@@ -150,7 +150,7 @@ claude
 3. 외부 도구(MCP 서버) 설치 선택
 4. 셸 단축 명령 설정 (`cc`, `ccr`)
 
-v2.1에서 올라오는 경우: `./install.sh --upgrade` (기존 설정 백업 후 안전하게 이전)
+v2.1에서 올라오는 경우: `./install.sh --upgrade` (바뀌는 폴더와 설정은 먼저 백업 폴더로 옮겨요. [자세히](MIGRATION.ko.md))
 
 <details>
 <summary>Windows 설치 방법</summary>
@@ -503,7 +503,7 @@ Claude Forge를 쓰는 사람이 한국어로 마케팅 카피, 블로그, 이�
 | **MCP 최소 구성 (v3.0.1, 4개)** | 기본 외부 도구 4개로 최적화. 레거시 전체 세트는 [`mcp-servers.optional.json`](mcp-servers.optional.json) 보존 |
 | **CLAUDE.md 템플릿 + @import** | [`setup/CLAUDE.md.template`](setup/CLAUDE.md.template) 신규. 모듈형 프로젝트 지침 구성 지원 |
 | **settings.json 2026 필드** | `tui`(깜박임 없는 렌더링), `disableSkillShellExecution`(샌드박싱), `enabledMcpjsonServers`(명시적 허용 목록) |
-| **원커맨드 업그레이드** | `./install.sh --upgrade`: 기존 v2.1 설치를 백업 및 diff 미리보기와 함께 안전하게 이전 |
+| **원커맨드 업그레이드** | `./install.sh --upgrade`: 바뀌는 폴더와 설정을 먼저 백업 폴더로 옮김([자세히](MIGRATION.ko.md)). `--dry-run`으로 바뀔 내용을 미리 확인 |
 
 **v3.0.1 추가 패치**:
 

@@ -395,6 +395,13 @@ jobs:
       - name: Bash syntax
         run: bash -n install.sh
 
+      - name: Installer backup regression (Bash)
+        run: bash scripts/tests/test_install_backup.sh
+
+      - name: Installer backup regression (PowerShell)
+        shell: pwsh
+        run: ./scripts/tests/test_install_backup.ps1
+
       # install.ps1 had no CI coverage at all, which is how #50 (statusLine
       # broken on Windows because cc-chips-custom/scripts were never copied)
       # survived a full release cycle. Both hosted runners ship pwsh.
