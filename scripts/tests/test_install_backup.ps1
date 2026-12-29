@@ -2,8 +2,9 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $errors = $null
-$ast = [System.Management.Automation.Language.Parser]::ParseFile(
-    (Join-Path $root 'install.ps1'), [ref]$null, [ref]$errors)
+# Read as UTF-8 here: Windows PowerShell 5.1 would use the system code page (install.ps1 has no BOM).
+$ast = [System.Management.Automation.Language.Parser]::ParseInput(
+    [IO.File]::ReadAllText((Join-Path $root 'install.ps1')), [ref]$null, [ref]$errors)
 if ($errors.Count -gt 0) { throw ($errors | Out-String) }
 $names = @('Backup-ExistingConfig', 'Move-ExistingEntry', 'Copy-ConfigFiles')
 foreach ($name in $names) {
