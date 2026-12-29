@@ -380,6 +380,22 @@ jobs:
               print(f"    {key} enum: {allowed}")
           EOF
 
+  installer-windows:
+    # install.ps1 is written for Windows, so run its backup test there too, in
+    # PowerShell 7 and in the 5.1 that ships with Windows.
+    name: Installer Backup (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Backup regression (PowerShell 7)
+        shell: pwsh
+        run: ./scripts/tests/test_install_backup.ps1
+
+      - name: Backup regression (Windows PowerShell 5.1)
+        shell: powershell
+        run: ./scripts/tests/test_install_backup.ps1
+
   installer:
     name: Installer Dry-Run
     strategy:
