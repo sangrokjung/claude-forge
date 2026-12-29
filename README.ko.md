@@ -1,3 +1,6 @@
+> 설치나 업그레이드 전에 `~/.claude` 폴더를 직접 복사해 두세요.
+> 지금 판의 설치 프로그램은 같은 이름의 폴더와 파일을 백업 없이 바꿀 수 있습니다. 고친 판을 준비하고 있습니다.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
   <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.jpg">
