@@ -149,6 +149,10 @@ try {
     Run-Case 'g: dry-run changes no files' PASS {
         Seed-User
         $script:DryRun = $true
+        # NTFS lists a folder's time late. Set every time first, so that any later write shows.
+        Get-ChildItem -LiteralPath $ClaudeDir -Recurse -Force | ForEach-Object {
+            $_.LastWriteTimeUtc = [datetime]'2030-01-01'
+        }
         $before = Get-Snapshot
         Backup-ExistingConfig
         Copy-ConfigFiles
