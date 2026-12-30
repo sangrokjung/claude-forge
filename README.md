@@ -1,3 +1,6 @@
+> Before you install or upgrade, make your own copy of your `~/.claude` folder.
+> The installer in the current version can replace folders and files that have the same name without backing them up. We are preparing a fixed version.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
   <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.jpg">
