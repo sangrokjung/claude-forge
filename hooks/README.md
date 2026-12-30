@@ -1,6 +1,6 @@
 # claude-forge Hooks (v3.0)
 
-> Claude Code harness hooks — opt-in handlers for 21 lifecycle events.
+> Claude Code harness hooks — handlers wired for 9 lifecycle events, plus examples for 9 events (16 distinct combined).
 > Hooks fire inside the Claude Code runtime, read JSON from stdin, and gate behavior via exit codes.
 
 ## Where hook wiring lives (single source of truth)
@@ -23,7 +23,7 @@ Consequences to keep in mind when editing hooks:
 
 ## Event Catalog
 
-Claude Code exposes **27 hookable events** across 7 categories (official catalog as of 2026-04-23). claude-forge ships examples for the 21 most common; the remaining 6 are listed below without examples — implement per project need. Install only what you need.
+This repository lists **28 distinct event names** below: 22 in the main table across 7 categories and 6 in the additional table. `settings.json` wires 9 events; `hooks/examples/` has 9 `.example` files covering 9 events. 2 events occur in both, so their union is 16 events; the other 12 are listed only. These are repository inventory counts; the current official Claude Code event total has not been verified. Install only what you need.
 
 | Category | Event | Trigger | Common Use | Example |
 |----------|-------|---------|------------|---------|
@@ -57,11 +57,11 @@ Claude Code exposes **27 hookable events** across 7 categories (official catalog
 | Worktree | `WorktreeCreate` | New git worktree registered | Seed `.claude/` symlink, log | `examples/worktree-create.sh.example` |
 | Worktree | `WorktreeRemove` | Worktree torn down | Block if unmerged, cleanup | `examples/worktree-remove.sh.example` |
 
-### Additional events (spec-only, no example shipped)
+### Additional events (listed only, no handler shipped)
 
-The following 6 events are defined in the official Claude Code spec (see [code.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks)) but claude-forge v3.0 does not ship example handlers. Consult the spec if you need to wire them:
+The following 6 event names are listed separately in this repository and have neither wired handlers nor examples. Consult the [current official spec](https://code.claude.com/docs/en/hooks) for their definitions before wiring them:
 
-| Event | Trigger (official) |
+| Event | Trigger (listed) |
 |-------|-------------------|
 | `UserPromptExpansion` | A `@file` / `@folder` reference is expanded inline before tool dispatch |
 | `PermissionDenied` | User explicitly rejected a permission request |

@@ -298,7 +298,7 @@ Codex도 읽어요. Codex 0.150은 훅 이벤트가 같고 자기 형식의 roll
 
 **Opt-in 예제 (직접 활성화 가능)**:
 
-`hooks/examples/`에 있는 `.example` 파일을 `.sh`로 바꾸고 `settings.json`에 등록하면 활성화돼요. 예제는 이벤트당 하나씩 9개입니다. PostCompact(컴팩트 후), PostToolUseFailure(도구 실패 후), PreCompact(컴팩트 전), StopFailure(종료 실패), SubagentStart/Stop(서브에이전트 시작/종료), TaskCreated(태스크 생성), WorktreeCreate/Remove(워크트리 생성/삭제). 하네스 전체가 다루는 라이프사이클 이벤트(작동 시점)는 21가지이고, Claude Code의 전체 27개 이벤트 카탈로그는 [`hooks/README.md`](hooks/README.md)에 있어요.
+`hooks/examples/`에 있는 `.example` 파일을 `.sh`로 바꾸고 `settings.json`에 등록하면 활성화돼요. 예제는 이벤트당 하나씩 9개입니다. PostCompact(컴팩트 후), PostToolUseFailure(도구 실패 후), PreCompact(컴팩트 전), StopFailure(종료 실패), SubagentStart/Stop(서브에이전트 시작/종료), TaskCreated(태스크 생성), WorktreeCreate/Remove(워크트리 생성/삭제). `settings.json`에 연결된 이벤트는 9개, 예제가 있는 이벤트는 9개이며, 중복을 뺀 합집합은 16개입니다. 저장소 목록에는 28개가 있고, 그중 12개는 연결이나 예제 없이 목록에만 있습니다. 목록과 집계 기준은 [`hooks/README.md`](hooks/README.md)에 있어요.
 
 </details>
 
@@ -752,7 +752,7 @@ claude-forge/
   ├── commands/                  슬래시 커맨드 (35 .md, 8개는 skills/로 이동)
   ├── docs/                      스크린샷, 다이어그램, 정책 문서 (RELIABILITY.md·VERIFICATION-LOOP.md 포함)
   ├── hooks/                     이벤트 기반 스크립트 (22)
-  │   └── examples/              21 lifecycle 이벤트 샘플 opt-in (9)
+  │   └── examples/              9개 이벤트의 opt-in 예제 (9개 파일)
   ├── knowledge/                 지식 베이스
   ├── libs/                      훅이 공유하는 쉘 라이브러리 (hook-guard.sh)
   ├── reference/                 참조 문서 (+ agent-schema.json, ai-tell-taxonomy.md)
