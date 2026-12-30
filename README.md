@@ -1,5 +1,5 @@
-> Before you install or upgrade, make your own copy of your `~/.claude` folder.
-> The installer in the current version can replace folders and files that have the same name without backing them up. We are preparing a fixed version.
+> We fixed the installer. Before it replaces folders and files that have the same name, it now moves them into a backup folder and prints where that folder is.
+> If you already have a clone, run `git pull` in it before you install or upgrade.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
@@ -114,7 +114,7 @@ git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git
 cd claude-forge
 ./install.sh        # fresh install
 # or
-./install.sh --upgrade   # safe migration from v2.1
+./install.sh --upgrade   # from v2.1; what it replaces is moved to a backup folder first
 ```
 
 **Windows users:** Run `.\install.ps1` in PowerShell as Administrator.
