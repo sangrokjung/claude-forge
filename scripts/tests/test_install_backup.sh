@@ -80,6 +80,7 @@ case_accept() {
     done
     test "$(cat "$whole/settings.json")" = '{"personal":true}'
     test "$(cat "$whole/settings.local.json")" = 'leave alone'
+    grep -F "Backed up to $whole" "$CASE/out" >/dev/null
     test -L "$TARGET/agents"
     test -z "$(find "$TARGET" -maxdepth 1 -name '.backup-*' -print)"
 }
@@ -182,6 +183,33 @@ case_dry_run() {
     grep -E 'would (move|mv)' "$CASE/out" >/dev/null
 }
 
+case_wsl_copy() {
+    # WSL 에서 저장소가 /mnt/ 아래면 링크 대신 복사한다. 시험 복사본만 그 갈래로 들어가게 바꾼다.
+    local name
+    seed_user
+    sed -e 's|^detect_platform$|detect_platform; PLATFORM=wsl|' \
+        -e "s|== /mnt/\* |== $CASE/* |" "$REPO/install.sh" > "$CASE/wsl.sh"
+    test "$(diff "$REPO/install.sh" "$CASE/wsl.sh" | grep -c '^>')" = 2
+    cp "$CASE/wsl.sh" "$REPO/install.sh"
+    run_install --upgrade
+    grep -F 'Using copies instead of symlinks' "$CASE/out" >/dev/null
+    for name in agents commands hooks; do
+        test "$(cat "$BACKUP/$name/personal")" = "user $name"
+        test -d "$TARGET/$name" && test ! -L "$TARGET/$name"
+        test ! -e "$TARGET/$name/personal"
+        test -n "$(ls -A "$TARGET/$name")"
+    done
+    test "$(cat "$BACKUP/settings.json")" = '{"personal":true}'
+    test ! -L "$TARGET/settings.json"
+    cmp "$TARGET/settings.json" "$REPO/settings.json"
+    test "$(cat "$TARGET/settings.local.json")" = 'leave alone'
+    # 설치된 복사본을 고친 뒤 다시 올려도 그 내용이 새 백업 폴더에 남아야 한다.
+    printf 'edited copy\n' > "$TARGET/agents/personal"
+    run_install --upgrade
+    test "$(cat "$BACKUP-2/agents/personal")" = 'edited copy'
+    test "$(cat "$BACKUP/agents/personal")" = 'user agents'
+}
+
 run_case() {
     local name="$1" want="$2" got rc
     shift 2
@@ -207,5 +235,6 @@ run_case 'd: collisions and consecutive runs' PASS case_collision
 run_case 'e: repository links need no backup' PASS case_repo_links
 run_case 'f: foreign and dangling links are moved' PASS case_foreign_link
 run_case 'g: dry-run changes no files' PASS case_dry_run
+run_case 'h: WSL copy mode moves content first' PASS case_wsl_copy
 printf '\nPASS=%d FAIL=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
