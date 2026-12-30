@@ -211,6 +211,14 @@ function Test-Dependencies {
 # 기존 설정 백업 (Backup existing config)
 # --------------------------------------------------
 function Backup-ExistingConfig {
+    $existing = Get-Item -LiteralPath $ClaudeDir -Force -ErrorAction SilentlyContinue
+    if ($existing) {
+        # Compare the folder itself and, if it is a link, where it points.
+        $paths = @($existing.FullName; $existing.Target) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\', '/') }
+        if ($paths -contains $RepoDir.TrimEnd('\', '/')) {
+            throw "This repository is $ClaudeDir itself, so there is nowhere to install to. Nothing was changed. Move the clone to another folder and run install.ps1 there."
+        }
+    }
     if (Test-Path $ClaudeDir) {
         $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
         $backupDir = "$ClaudeDir.backup.$timestamp"
@@ -227,6 +235,7 @@ function Backup-ExistingConfig {
         if ($reply -eq "y") {
             if ($DryRun) {
                 Write-Host "  [DRY-RUN] would move $ClaudeDir -> $backupDir" -ForegroundColor Yellow
+                $script:WholeFolderMoved = $true
             } else {
                 Move-Item $ClaudeDir $backupDir
                 Write-Host "[OK] 백업 완료: $backupDir (Backup created)" -ForegroundColor Green
@@ -241,8 +250,11 @@ function Backup-ExistingConfig {
 # Move an existing entry aside instead of deleting it. A link is moved as a link;
 # its target is not touched. The first call in a run claims the backup folder.
 $script:BackupDir = $null
+# Dry run only: the preview already said that the whole folder goes, entries included.
+$script:WholeFolderMoved = $false
 function Move-ExistingEntry {
     param([string]$Name)
+    if ($script:WholeFolderMoved) { return }
     $dest = Join-Path $ClaudeDir $Name
     try {
         Get-Item -LiteralPath $dest -Force -ErrorAction Stop | Out-Null

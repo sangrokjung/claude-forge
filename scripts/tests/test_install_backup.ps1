@@ -53,6 +53,7 @@ function Run-Case([string]$Name, [string]$Want, [scriptblock]$Body) {
     $script:RepoDir = Join-Path $caseDir 'repo'
     $script:ClaudeDir = Join-Path $caseDir '.claude'
     $script:BackupDir = $null
+    $script:WholeFolderMoved = $false
     $script:Upgrade = $true
     $script:DryRun = $false
     $script:BackupPath = Join-Path $ClaudeDir '.backup-20300102_030405'
@@ -158,6 +159,34 @@ try {
         Copy-ConfigFiles
         Assert-Equal 'dry-run snapshot' $before (Get-Snapshot)
         if ($script:BackupDir) { throw 'Dry-run created a backup' }
+    }
+    Run-Case 'j: .claude links to the repository' PASS {
+        Remove-Item -LiteralPath $ClaudeDir -Force
+        New-Item -ItemType SymbolicLink -Path $ClaudeDir -Target $RepoDir | Out-Null
+        $caught = $null
+        try { Backup-ExistingConfig } catch { $caught = $_ }
+        if ("$caught" -notmatch 'itself') { throw "Installer did not stop for this: $caught" }
+        Assert-Equal 'repository untouched' 'new agents' (Read-Text (Join-Path $RepoDir 'agents/new'))
+        # The same when the installer was started through the link.
+        $script:RepoDir = $ClaudeDir
+        $caught = $null
+        try { Backup-ExistingConfig } catch { $caught = $_ }
+        if ("$caught" -notmatch 'itself') { throw "Installer did not stop through the link: $caught" }
+    }
+    Run-Case 'j: .claude is the repository' PASS {
+        $script:RepoDir = $ClaudeDir
+        $caught = $null
+        try { Backup-ExistingConfig } catch { $caught = $_ }
+        if ("$caught" -notmatch 'itself') { throw "Installer did not stop for this: $caught" }
+    }
+    Run-Case 'k: dry-run answered y previews one move' PASS {
+        Seed-User
+        $script:Upgrade = $false
+        $script:DryRun = $true
+        function Read-Host { param($Prompt) 'y' }
+        try { $shown = @(& { Backup-ExistingConfig; Copy-ConfigFiles } 6>&1 | ForEach-Object { "$_" }) }
+        finally { function Read-Host { param($Prompt) 'n' } }
+        Assert-Equal 'previewed moves' 1 @($shown | Where-Object { $_ -match 'would move' }).Count
     }
 } finally {
     Remove-Item -LiteralPath $tempRoot -Recurse -Force

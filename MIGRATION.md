@@ -10,8 +10,7 @@
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
 Before it replaces anything, the installer moves what is already there into
@@ -21,7 +20,8 @@ without deleting anything. `install.sh` simply refreshes links that already poin
 
 `settings.json` is replaced with the version from this repository, so copy your own edits back from the
 backup folder. `settings.local.json` is not touched. To restore an entry, remove the installed link or
-copy and move the old one back. Add `--dry-run` to see what would move.
+copy and move the old one back. Add `--dry-run` to see what would move. Old backup folders are never
+removed for you; delete them when you no longer need them.
 
 The refresh includes the two new directories this release adds, `libs/` and `reference/` (see
 [Step 2](#step-2-new-directories-libs-and-reference) below).
@@ -156,8 +156,7 @@ for an unattended long-running job on Linux.
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
 That's it for the happy path. `install.sh --upgrade` moves the entries it replaces into `~/.claude/.backup-<timestamp>/`, then links the new ones. Anything you wrote inside those directories, and your previous `settings.json`, is in that folder.

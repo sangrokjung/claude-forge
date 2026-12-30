@@ -6,8 +6,7 @@
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
 설치 프로그램은 무엇이든 새것으로 바꾸기 전에, 그 자리에 있던 것을 `~/.claude/.backup-<timestamp>/`로
@@ -17,7 +16,8 @@ git pull
 
 `settings.json`은 이 저장소의 것으로 바뀌어요. 직접 고친 내용은 백업 폴더에서 다시 옮겨 오세요.
 `settings.local.json`은 건드리지 않아요. 되돌리려면 설치된 링크나 복사본을 지우고 옛것을 제자리로
-옮기면 돼요. `--dry-run`을 붙이면 무엇이 옮겨질지 미리 볼 수 있어요.
+옮기면 돼요. `--dry-run`을 붙이면 무엇이 옮겨질지 미리 볼 수 있어요. 옛 백업 폴더는 저절로 지워지지
+않으니, 필요 없어지면 직접 지우세요.
 
 이번 릴리스가 새로 추가한 두 디렉토리(`libs/`, `reference/`)도 함께 새로고침해요
 (아래 [Step 2](#step-2-신규-디렉토리-libs와-reference) 참고).
@@ -150,8 +150,7 @@ rm .git/hooks/pre-commit
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
 Happy path는 이게 전부입니다. `install.sh --upgrade`는 바꿀 항목을 `~/.claude/.backup-<timestamp>/`로 옮긴 뒤 새것을 링크합니다. 그 디렉토리 안에 직접 작성한 파일과 예전 `settings.json`은 그 백업 폴더에 있습니다.

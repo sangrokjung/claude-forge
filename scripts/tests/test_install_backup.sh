@@ -210,6 +210,67 @@ case_wsl_copy() {
     test "$(cat "$BACKUP/agents/personal")" = 'user agents'
 }
 
+case_empty_cc_chips() {
+    # ZIP 으로 받았거나 서브모듈을 못 받은 사본: cc-chips 를 설치하지 않으니, 쓰던 것에 손대면 안 된다.
+    local theme before
+    rm -rf "$REPO/cc-chips" && mkdir "$REPO/cc-chips"
+    mkdir -p "$TARGET/cc-chips/themes"
+    printf 'my engine\n' > "$TARGET/cc-chips/engine.sh"
+    for theme in "$REPO/cc-chips-custom/themes/"*.sh; do
+        printf 'my theme\n' > "$TARGET/cc-chips/themes/$(basename "$theme")"
+    done
+    before=$(cd "$TARGET/cc-chips" && find . -type f -exec cksum {} + | sort)
+    run_install --upgrade
+    grep -F 'Skipping cc-chips/' "$CASE/out" >/dev/null
+    test "$(cd "$TARGET/cc-chips" && find . -type f -exec cksum {} + | sort)" = "$before"
+}
+
+case_repo_is_target() {
+    # ~/.claude 가 이 저장소이거나 이 저장소를 가리키는 링크: 옮길 곳이 없으니 아무것도 바꾸지 않고 멈춘다.
+    local how="$1" rc=0
+    rmdir "$TARGET"
+    if [ "$how" = link ]; then
+        ln -s "$REPO" "$TARGET"
+    else
+        mv "$REPO" "$TARGET"
+        REPO="$TARGET"
+    fi
+    mkdir "$CASE/mine" && printf 'mine\n' > "$CASE/mine/personal"
+    rm -rf "$REPO/rules" && ln -s "$CASE/mine" "$REPO/rules"
+    snapshot > "$CASE/before"
+    run_install --upgrade || rc=$?
+    snapshot > "$CASE/after"
+    test "$rc" -ne 0
+    cmp "$CASE/before" "$CASE/after"
+}
+
+case_dry_run_accept() {
+    # y 면 폴더째 한 번 옮긴다. 미리 보기에 항목별 이동이 또 나오면 안 된다.
+    seed_user
+    printf 'y' | bash "$REPO/install.sh" --dry-run > "$CASE/out" 2> "$CASE/err"
+    grep -F "would mv $TARGET" "$CASE/out" >/dev/null
+    test "$(grep -c 'would move ' "$CASE/out")" = 0
+}
+
+case_late_failure() {
+    # 몇 개를 바꾼 뒤 중간에서 옮기지 못하면: 옮긴 것은 백업에, 못 옮긴 것은 제자리에 있어야 한다.
+    local rc=0
+    seed_user
+    cat > "$CASE/bin/mv" <<'STUB'
+#!/bin/sh
+case "$1" in */hooks) exit 73 ;; esac
+exec /bin/mv "$@"
+STUB
+    chmod +x "$CASE/bin/mv"
+    run_install --upgrade || rc=$?
+    test "$rc" -ne 0
+    test "$(cat "$BACKUP/agents/personal")" = 'user agents'
+    test "$(cat "$BACKUP/commands/personal")" = 'user commands'
+    test "$(cat "$TARGET/hooks/personal")" = 'user hooks'
+    test "$(cat "$TARGET/settings.json")" = '{"personal":true}'
+    grep -F "$BACKUP" "$CASE/out" >/dev/null
+}
+
 run_case() {
     local name="$1" want="$2" got rc
     shift 2
@@ -236,5 +297,10 @@ run_case 'e: repository links need no backup' PASS case_repo_links
 run_case 'f: foreign and dangling links are moved' PASS case_foreign_link
 run_case 'g: dry-run changes no files' PASS case_dry_run
 run_case 'h: WSL copy mode moves content first' PASS case_wsl_copy
+run_case 'i: skipped cc-chips leaves yours alone' PASS case_empty_cc_chips
+run_case 'j: ~/.claude is the repository' PASS case_repo_is_target folder
+run_case 'j: ~/.claude links to the repository' PASS case_repo_is_target link
+run_case 'k: dry-run answered y previews one move' PASS case_dry_run_accept
+run_case 'l: a later move fails, nothing is lost' PASS case_late_failure
 printf '\nPASS=%d FAIL=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

@@ -223,6 +223,11 @@ init_submodules() {
 
 # 3. Backup existing config
 backup() {
+    if [ "$REPO_DIR" -ef "$CLAUDE_DIR" ]; then
+        echo "This repository is $CLAUDE_DIR itself, so there is nowhere to install to. Nothing was changed." >&2
+        echo "Move the clone to another folder, such as ~/claude-forge, and run install.sh there." >&2
+        exit 1
+    fi
     if [ -d "$CLAUDE_DIR" ]; then
         local backup_dir="$CLAUDE_DIR.backup.$(date +%Y%m%d_%H%M%S)"
         echo ""
@@ -239,6 +244,7 @@ backup() {
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             if [ "$DRY_RUN" -eq 1 ]; then
                 echo "  [DRY-RUN] would mv $CLAUDE_DIR -> $backup_dir"
+                WHOLE_FOLDER_MOVED=1
             else
                 mv "$CLAUDE_DIR" "$backup_dir"
                 echo -e "${GREEN}Backed up to $backup_dir${NC}"
@@ -251,12 +257,14 @@ backup() {
 
 # Folder this run moves replaced entries into. Claimed on first use.
 BACKUP_DIR=""
+# Dry run only: the preview already said that the whole folder goes, entries included.
+WHOLE_FOLDER_MOVED=0
 
 # Vacate one destination without following links or discarding user content.
 backup_entry() {
     local name="$1" dest="$CLAUDE_DIR/$1"
     local base candidate suffix=1 first_backup=0
-    if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+    if [ "$WHOLE_FOLDER_MOVED" -eq 1 ] || { [ ! -e "$dest" ] && [ ! -L "$dest" ]; }; then
         return 0
     fi
     if [ -L "$dest" ] && [ "$dest" -ef "$REPO_DIR/$name" ]; then
@@ -408,6 +416,12 @@ apply_cc_chips_custom() {
     if [ -d "$custom_dir" ]; then
         echo ""
         echo "Applying CC CHIPS custom overlay..."
+
+        # link_files skips an empty submodule. A cc-chips folder there now is the user's own.
+        if [ -z "$(ls -A "$REPO_DIR/cc-chips" 2>/dev/null)" ]; then
+            echo -e "  ${YELLOW}!${NC} Skipped: cc-chips/ was not installed."
+            return 0
+        fi
 
         if [ "$DRY_RUN" -eq 1 ]; then
             echo "  [DRY-RUN] would overlay engine.sh + themes/*.sh"
