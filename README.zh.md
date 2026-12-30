@@ -1,3 +1,6 @@
+> 安装或升级之前，请先自己复制一份 `~/.claude` 文件夹。
+> 当前版本的安装程序可能会在没有备份的情况下替换同名的文件夹和文件。我们正在准备修复版本。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
   <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.jpg">
