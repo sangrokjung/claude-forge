@@ -104,10 +104,10 @@ Update later: `/plugin update claude-forge`
 One line in your terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
-Or if you prefer to clone first:
+Or step by step. Use this one to upgrade, too:
 
 ```bash
 git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git

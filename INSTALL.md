@@ -5,7 +5,7 @@
 ## Method A — Full install (recommended, one command)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
 Wires up: 11 agents · 34 commands · 25 skills · 15 hooks · 9 rules · 4 MCP servers · statusLine · `~/.claude/settings.json` env. Symlink-based, so `git pull` updates instantly.

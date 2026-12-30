@@ -54,7 +54,7 @@
 ## 快速安装
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
 ---
@@ -110,10 +110,10 @@ curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/insta
 在终端运行一行命令：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
-也可以先克隆仓库再安装：
+也可以分步执行，升级时也用这种方式：
 
 ```bash
 git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git

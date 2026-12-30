@@ -139,7 +139,7 @@ For self-hosted marketplace (before official listing):
 claude plugin install sangrokjung/claude-forge
 
 # Or via install script
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
 ## Security Review Expectations
