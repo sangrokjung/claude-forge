@@ -15,14 +15,10 @@ foreach ($name in @('agents', 'rules', 'commands', 'scripts', 'skills', 'hooks',
         'cc-chips', 'cc-chips-custom', 'settings.json', 'mcp-servers.json')) {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $repo -Recurse
 }
+# The file is copied as it is. Windows PowerShell 5.1 reads a script without a byte order
+# mark in the system code page, and then the Korean text in install.ps1 breaks the syntax.
 $target = Join-Path $repo 'install.ps1'
-if ($PSVersionTable.PSVersion.Major -lt 6) {
-    # Windows PowerShell 5.1 reads a file without a BOM in the system code page, and on
-    # Western code pages install.ps1 then does not parse at all. Only the test copy gets a BOM.
-    [IO.File]::WriteAllText($target, [IO.File]::ReadAllText($Installer), (New-Object System.Text.UTF8Encoding $true))
-} else {
-    Copy-Item -LiteralPath $Installer -Destination $target
-}
+Copy-Item -LiteralPath $Installer -Destination $target
 
 $PASS = 0
 $FAIL = 0
