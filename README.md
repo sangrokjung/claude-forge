@@ -1,5 +1,5 @@
-> Before you install or upgrade, make your own copy of your `~/.claude` folder.
-> The installer in the current version can replace folders and files that have the same name without backing them up. We are preparing a fixed version.
+> We fixed the installer. Before it replaces folders and files that have the same name, it now moves them into a backup folder and prints where that folder is.
+> If you already have a clone, run `git pull` in it before you install or upgrade.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
@@ -104,17 +104,17 @@ Update later: `/plugin update claude-forge`
 One line in your terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
-Or if you prefer to clone first:
+Or step by step. Use this one to upgrade, too:
 
 ```bash
 git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git
 cd claude-forge
 ./install.sh        # fresh install
 # or
-./install.sh --upgrade   # safe migration from v2.1
+./install.sh --upgrade   # from v2.1; what it replaces is moved to a backup folder first
 ```
 
 **Windows users:** Run `.\install.ps1` in PowerShell as Administrator.
@@ -570,7 +570,7 @@ LLM-readable install paths (root `INSTALL.md` + above-the-fold one-liner) and mu
 | **Skills/Commands Hybrid Policy** | Clear boundary documented at [`docs/SKILLS-VS-COMMANDS.md`](docs/SKILLS-VS-COMMANDS.md). |
 | **MCP Minimal (4 servers)** | Default set: `playwright` · `context7` · `jina-reader` · `chrome-devtools-mcp@0.23.0`. Legacy full set in [`mcp-servers.optional.json`](mcp-servers.optional.json). |
 | **CLAUDE.md Template** | New [`setup/CLAUDE.md.template`](setup/CLAUDE.md.template) with `@import` pattern. |
-| **Upgrade in One Command** | `./install.sh --upgrade` safely migrates v2.1 installs with backup and diff preview. |
+| **Upgrade in One Command** | `./install.sh --upgrade` moves what it replaces into a backup folder first ([details](MIGRATION.md)). `--dry-run` shows what would change. |
 
 ### Breaking Changes in v3.0
 

@@ -6,12 +6,20 @@
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
-`install.sh --upgrade`가 기존 `~/.claude/` 심볼릭 링크를 백업한 뒤, 설치 프로그램이 관리하는 모든
-디렉토리를 새로고침해요. 이번 릴리스가 새로 추가한 두 디렉토리(`libs/`, `reference/`)도 여기 포함돼요
+설치 프로그램은 무엇이든 새것으로 바꾸기 전에, 그 자리에 있던 것을 `~/.claude/.backup-<timestamp>/`로
+옮겨요. 관리하는 모든 디렉토리와 `settings.json`이 대상이고, `--upgrade`로 실행할 때와 백업 질문에 `n`을
+답할 때 모두 같아요. 옮기지 못하면 아무것도 지우지 않고 멈춰요. 이미 이 저장소를 가리키는 링크는
+`install.sh`가 그대로 새로고침해요.
+
+`settings.json`은 이 저장소의 것으로 바뀌어요. 직접 고친 내용은 백업 폴더에서 다시 옮겨 오세요.
+`settings.local.json`은 건드리지 않아요. 되돌리려면 설치된 링크나 복사본을 지우고 옛것을 제자리로
+옮기면 돼요. `--dry-run`을 붙이면 무엇이 옮겨질지 미리 볼 수 있어요. 옛 백업 폴더는 저절로 지워지지
+않으니, 필요 없어지면 직접 지우세요.
+
+이번 릴리스가 새로 추가한 두 디렉토리(`libs/`, `reference/`)도 함께 새로고침해요
 (아래 [Step 2](#step-2-신규-디렉토리-libs와-reference) 참고).
 
 ## 한눈에 보는 변경사항 (v3.1 → v4.0)
@@ -142,11 +150,10 @@ rm .git/hooks/pre-commit
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
-Happy path는 이게 전부입니다. `install.sh --upgrade`(T7)가 v2.1 레이아웃을 감지하고, 관련 심볼릭 링크를 `~/.claude/.backup-<timestamp>/`로 백업한 뒤, `mcp-servers.json` / `settings.json` / frontmatter를 best-effort로 업데이트합니다. 사용자가 직접 작성한 파일은 건드리지 않습니다.
+Happy path는 이게 전부입니다. `install.sh --upgrade`는 바꿀 항목을 `~/.claude/.backup-<timestamp>/`로 옮긴 뒤 새것을 링크합니다. 그 디렉토리 안에 직접 작성한 파일과 예전 `settings.json`은 그 백업 폴더에 있습니다.
 
 `mcp-servers.json` 또는 `settings.json`을 수동으로 커스터마이즈했다면, 재실행 전에 [Step 2](#step-2-mcp-migration)와 [Step 6](#step-6-settingsjson)을 먼저 확인하세요.
 
@@ -180,7 +187,7 @@ git status   # 비어 있거나 WIP만 존재해야 함
 git branch   # pull 준비 상태 확인
 ```
 
-`install.sh --upgrade`도 자체적으로 `~/.claude/.backup-<timestamp>/` 아래 백업을 작성하지만, 수동 복사본은 installer가 건드리지 않는 파일(로컬 hooks, 직접 작성한 agents, 개인 skills)까지 포함하는 저렴한 보험입니다.
+`install.sh --upgrade`도 바꾸는 항목을 `~/.claude/.backup-<timestamp>/`에 남기지만, 수동 복사본은 installer가 건드리지 않는 것(`settings.local.json`, `projects/`)까지 폴더 전체를 담습니다.
 
 ### Step 2: MCP 마이그레이션
 
@@ -336,12 +343,12 @@ mv ~/.claude.bak-YYYYMMDD-HHMM ~/.claude
 ./install.sh
 ```
 
-한 조각만 되돌리고 싶다면(예: MCP 기본), `mcp-servers.json`을 수동 편집 후 `./install.sh --upgrade`를 재실행하세요. Installer는 idempotent하며 사용자 파일을 덮어쓰지 않습니다.
+한 조각만 되돌리고 싶다면(예: MCP 기본), `mcp-servers.json`을 수동 편집 후 `./install.sh --upgrade`를 재실행하세요. `~/.claude/` 아래에서 직접 바꾼 항목은 실행할 때마다 새 백업 폴더로 옮겨집니다.
 
 ## FAQ
 
 **Q1. `settings.json`을 건드린 적이 없습니다. `install.sh --upgrade`가 덮어쓰나요?**
-아닙니다. Installer는 v3.0의 새 최상위 3필드가 누락된 경우에만 삽입하고, `permissions.allow`는 v2.1이 관리하던 MCP 도구 이름만 업데이트합니다. 수동 편집한 키는 보존됩니다.
+네. 이 저장소의 파일로 바꿉니다. 쓰시던 것이 일반 파일이거나 다른 곳을 가리키는 링크였다면 먼저 `~/.claude/.backup-<timestamp>/`로 옮기니, 직접 고친 내용은 거기서 다시 옮겨 오세요. `settings.local.json`은 그대로입니다.
 
 **Q2. 제 자동화가 `mcp__github__*`에 의존합니다. 어떻게 하나요?**
 `mcp-servers.optional.json`의 `github` 엔트리를 `mcp-servers.json`에 복사하고, `permissions.allow`에 `"mcp__github__*"`을 다시 추가한 뒤, `enabledMcpjsonServers`에도 서버 이름을 넣고 `./install.sh --upgrade`를 실행하세요. 기존 도구 호출이 그대로 동작합니다.

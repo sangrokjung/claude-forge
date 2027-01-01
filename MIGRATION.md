@@ -10,13 +10,21 @@
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
-`install.sh --upgrade` backs up your existing `~/.claude/` symlinks, then refreshes every
-directory the installer manages — including the two new ones this release adds, `libs/` and
-`reference/` (see [Step 2](#step-2-new-directories-libs-and-reference) below).
+Before it replaces anything, the installer moves what is already there into
+`~/.claude/.backup-<timestamp>/`. That covers every directory it manages and `settings.json`, both with
+`--upgrade` and when you answer `n` to the backup question. If the move fails, the installer stops
+without deleting anything. `install.sh` simply refreshes links that already point to this repository.
+
+`settings.json` is replaced with the version from this repository, so copy your own edits back from the
+backup folder. `settings.local.json` is not touched. To restore an entry, remove the installed link or
+copy and move the old one back. Add `--dry-run` to see what would move. Old backup folders are never
+removed for you; delete them when you no longer need them.
+
+The refresh includes the two new directories this release adds, `libs/` and `reference/` (see
+[Step 2](#step-2-new-directories-libs-and-reference) below).
 
 ## What Changed At a Glance (v3.1 → v4.0)
 
@@ -148,11 +156,10 @@ for an unattended long-running job on Linux.
 
 ```bash
 cd path/to/claude-forge
-git pull
-./install.sh --upgrade
+git pull && ./install.sh --upgrade
 ```
 
-That's it for the happy path. `install.sh --upgrade` (T7) detects your v2.1 layout, backs up the relevant symlinks under `~/.claude/.backup-<timestamp>/`, updates `mcp-servers.json` / `settings.json` / frontmatter on a best-effort basis, and leaves your user-authored files alone.
+That's it for the happy path. `install.sh --upgrade` moves the entries it replaces into `~/.claude/.backup-<timestamp>/`, then links the new ones. Anything you wrote inside those directories, and your previous `settings.json`, is in that folder.
 
 If you customized `mcp-servers.json` or `settings.json` by hand, see [Step 2](#step-2-mcp-migration) and [Step 6](#step-6-settingsjson) below before re-running.
 
@@ -186,7 +193,7 @@ git status   # should be empty or only expected WIP
 git branch   # confirm you are ready to pull
 ```
 
-`install.sh --upgrade` also writes its own backup under `~/.claude/.backup-<timestamp>/`, but a manual copy is cheap insurance for anything the installer does not touch (local hooks, handcrafted agents, personal skills).
+`install.sh --upgrade` also keeps the entries it replaces under `~/.claude/.backup-<timestamp>/`, but a manual copy covers the whole folder, including what the installer never touches (`settings.local.json`, `projects/`).
 
 ### Step 2: MCP migration
 
@@ -342,12 +349,12 @@ mv ~/.claude.bak-YYYYMMDD-HHMM ~/.claude
 ./install.sh
 ```
 
-If you only want to revert one piece (say, MCP defaults), edit `mcp-servers.json` by hand and re-run `./install.sh --upgrade`. The installer is idempotent and will not overwrite user-authored files.
+If you only want to revert one piece (say, MCP defaults), edit `mcp-servers.json` by hand and re-run `./install.sh --upgrade`. Entries you changed under `~/.claude/` are moved to a new backup folder each time.
 
 ## FAQ
 
 **Q1. I never touched my `settings.json`. Will `install.sh --upgrade` rewrite it?**
-No. The installer only inserts the 3 new v3.0 top-level fields if they are missing, and only updates `permissions.allow` for MCP tool names that v2.1 also managed. Hand-edited keys are preserved.
+Yes. It installs the version from this repository. If yours was a regular file, or a link to somewhere else, the old one is moved to `~/.claude/.backup-<timestamp>/` first, so copy your own edits back from there. Settings in `settings.local.json` stay as they are.
 
 **Q2. My automations pipe through `mcp__github__*`. What now?**
 Copy the `github` entry from `mcp-servers.optional.json` into `mcp-servers.json`, re-add `"mcp__github__*"` to `permissions.allow` and the server name to `enabledMcpjsonServers`, then `./install.sh --upgrade`. Your existing tool calls resume working.

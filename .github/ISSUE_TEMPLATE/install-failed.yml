@@ -41,7 +41,7 @@ body:
     attributes:
       label: Which method should have been chosen?
       options:
-        - "Method A (curl install.sh — full)"
+        - "Method A (clone + install.sh — full)"
         - "Method B (/plugin install — lightweight)"
         - "Method C (manual clone)"
         - "Don't know"

@@ -35,8 +35,8 @@ API-error auto-resume, session relay across context compaction, and Korean prose
 guardrails. It targets individual developers and small teams who want a production-grade,
 security-reviewed baseline without hand-assembling the 2026 Anthropic Claude Code standard
 (Skills/Commands split, 21 hook events, subagent frontmatter v2). One install gives the
-complete set, and `install.sh --upgrade` migrates prior users in place with backup + diff
-preview.
+complete set, and `install.sh --upgrade` migrates prior users in place, moving what it replaces
+into a backup folder first.
 
 ## 3. What users get (inventory)
 
@@ -196,7 +196,7 @@ distribution of 11 specialized agents, 34 slash commands, 25 skills, 15 hooks
 reviewed baseline without hand-assembling the 2026 Anthropic Claude Code
 standard (Skills/Commands split, 21 hook events, subagent frontmatter v2).
 One install gives the complete set, and `install.sh --upgrade` migrates v2.1
-users in place with backup + diff preview.
+users in place, moving what it replaces into a backup folder first.
 
 Plugin install path (/plugin marketplace add → /plugin install) currently
 covers Commands and most Skills. Agents / Hooks / Rules / 4 MCP servers /
@@ -232,8 +232,8 @@ closed before tagging the release.
   ask 게이트로 의도적으로 승인을 받도록 설계.
 
 예시 4: 레거시 v2.1 하네스에서 2026 표준으로 안전 마이그레이션
-  ./install.sh --upgrade 한 줄로 v2.1 → v3.0.1 이행. 사전에 ~/.claude 를
-  백업하고 diff 프리뷰 후 사용자 확인을 받음. MCP 기본 세트가 6→4 로 축소
+  ./install.sh --upgrade 한 줄로 v2.1 → v3.0.1 이행. 바꿀 항목은 먼저
+  ~/.claude/.backup-<timestamp>/ 로 옮김. MCP 기본 세트가 6→4 로 축소
   되었고 (Auto Memory / gh CLI / WebSearch / jina-reader fallback 로 대체),
   v2.1 사용자가 의존하던 mcp-servers.optional.json 에서 필요한 서버를 선택
   복원할 수 있는 경로 제공.

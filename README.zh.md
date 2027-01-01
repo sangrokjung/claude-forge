@@ -1,5 +1,5 @@
-> 安装或升级之前，请先自己复制一份 `~/.claude` 文件夹。
-> 当前版本的安装程序可能会在没有备份的情况下替换同名的文件夹和文件。我们正在准备修复版本。
+> 安装程序已修复。现在替换同名的文件夹和文件之前，会先把它们移到备份文件夹，并显示该文件夹的位置。
+> 如果您之前已经克隆过本仓库，请先在该文件夹中运行 `git pull`，然后再安装或升级。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner.jpg">
@@ -54,7 +54,7 @@
 ## 快速安装
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
 ---
@@ -110,17 +110,17 @@ curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/insta
 在终端运行一行命令：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sangrokjung/claude-forge/main/install.sh | bash
+git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git ~/claude-forge && ~/claude-forge/install.sh
 ```
 
-也可以先克隆仓库再安装：
+也可以分步执行，升级时也用这种方式：
 
 ```bash
 git clone --recurse-submodules https://github.com/sangrokjung/claude-forge.git
 cd claude-forge
 ./install.sh           # 全新安装
 # 或
-./install.sh --upgrade # 从 v2.1 安全迁移（含备份与差异预览）
+./install.sh --upgrade # 从 v2.1 迁移（被替换的内容会先移到备份文件夹）
 ```
 
 **Windows 用户：** 以管理员身份在 PowerShell 中运行 `.\install.ps1`。
@@ -350,7 +350,7 @@ LLM 可读安装路径（根目录 `INSTALL.md` + 置顶一行命令）及多渠
 | **技能/命令混合策略** | 清晰边界文档：[`docs/SKILLS-VS-COMMANDS.md`](docs/SKILLS-VS-COMMANDS.md)。 |
 | **MCP 最小化（4 个服务器）** | 默认集：`playwright` · `context7` · `jina-reader` · `chrome-devtools-mcp@0.23.0`。旧版完整集合存于 [`mcp-servers.optional.json`](mcp-servers.optional.json)。 |
 | **CLAUDE.md 模板** | 新增 [`setup/CLAUDE.md.template`](setup/CLAUDE.md.template)，支持 `@import` 模式。 |
-| **一键升级** | `./install.sh --upgrade` 支持从 v2.1 安全迁移，含备份和差异预览。 |
+| **一键升级** | `./install.sh --upgrade` 会先把被替换的内容移到备份文件夹（[详情](MIGRATION.md)）。`--dry-run` 可预览将要发生的更改。 |
 
 ### v3.0 破坏性变更
 

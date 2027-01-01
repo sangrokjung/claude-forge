@@ -1,4 +1,4 @@
-#Requires -RunAsAdministrator
+﻿#Requires -RunAsAdministrator
 <#
 .SYNOPSIS
     Claude Code Config Installer for Windows
@@ -211,15 +211,23 @@ function Test-Dependencies {
 # 기존 설정 백업 (Backup existing config)
 # --------------------------------------------------
 function Backup-ExistingConfig {
+    $existing = Get-Item -LiteralPath $ClaudeDir -Force -ErrorAction SilentlyContinue
+    if ($existing) {
+        # Compare the folder itself and, if it is a link, where it points.
+        $paths = @($existing.FullName; $existing.Target) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\', '/') }
+        if ($paths -contains $RepoDir.TrimEnd('\', '/')) {
+            throw "This repository is $ClaudeDir itself, so there is nowhere to install to. Nothing was changed. Move the clone to another folder and run install.ps1 there."
+        }
+    }
     if (Test-Path $ClaudeDir) {
         $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
         $backupDir = "$ClaudeDir.backup.$timestamp"
         Write-Host ""
         Write-Host "기존 ~/.claude 폴더가 발견되었습니다. (Existing config found)" -ForegroundColor Yellow
 
-        # Upgrade mode: preserve in place, refresh targets
+        # Upgrade mode: skip wholesale move, back up only what gets replaced
         if ($Upgrade) {
-            Write-Host "  Upgrade mode: preserving $ClaudeDir (targets will be refreshed)." -ForegroundColor Gray
+            Write-Host "  Upgrade mode: entries the installer replaces are moved to $ClaudeDir\.backup-<timestamp>\ first." -ForegroundColor Gray
             return
         }
 
@@ -227,14 +235,64 @@ function Backup-ExistingConfig {
         if ($reply -eq "y") {
             if ($DryRun) {
                 Write-Host "  [DRY-RUN] would move $ClaudeDir -> $backupDir" -ForegroundColor Yellow
+                $script:WholeFolderMoved = $true
             } else {
                 Move-Item $ClaudeDir $backupDir
                 Write-Host "[OK] 백업 완료: $backupDir (Backup created)" -ForegroundColor Green
             }
         }
         else {
-            Write-Host "백업을 건너뜁니다. 기존 파일이 덮어쓰기될 수 있습니다." -ForegroundColor Yellow
+            Write-Host "폴더는 그대로 두고, 새것으로 바꿀 항목만 $ClaudeDir\.backup-<timestamp>\ 로 먼저 옮깁니다. (Replaced entries are moved there first)" -ForegroundColor Yellow
         }
+    }
+}
+
+# Move an existing entry aside instead of deleting it. A link is moved as a link;
+# its target is not touched. The first call in a run claims the backup folder.
+$script:BackupDir = $null
+# Dry run only: the preview already said that the whole folder goes, entries included.
+$script:WholeFolderMoved = $false
+function Move-ExistingEntry {
+    param([string]$Name)
+    if ($script:WholeFolderMoved) { return }
+    $dest = Join-Path $ClaudeDir $Name
+    try {
+        Get-Item -LiteralPath $dest -Force -ErrorAction Stop | Out-Null
+    } catch [System.Management.Automation.ItemNotFoundException] {
+        return
+    }
+    if ($DryRun) {
+        Write-Host "  [DRY-RUN] would move $dest -> $ClaudeDir\.backup-<timestamp>\$Name" -ForegroundColor Yellow
+        return
+    }
+    $firstBackup = -not $script:BackupDir
+    if ($firstBackup) {
+        $base = Join-Path $ClaudeDir (".backup-" + (Get-Date -Format "yyyyMMdd_HHmmss"))
+        $candidate = $base
+        $suffix = 1
+        while (-not $script:BackupDir) {
+            try {
+                # Without -Force this fails on an existing folder, so an earlier backup is never reused.
+                New-Item -ItemType Directory -Path $candidate -ErrorAction Stop | Out-Null
+                $script:BackupDir = $candidate
+            } catch {
+                if (-not (Test-Path -LiteralPath $candidate)) {
+                    throw "Cannot move ${dest}: unable to create backup directory ${candidate}: $_"
+                }
+                $suffix++
+                $candidate = "$base-$suffix"
+            }
+        }
+    }
+    $backupPath = Join-Path $script:BackupDir $Name
+    try {
+        Move-Item -LiteralPath $dest -Destination $backupPath -ErrorAction Stop
+    } catch {
+        throw "Cannot move $dest to ${backupPath}; installation stopped: $_"
+    }
+    if ($firstBackup) {
+        Write-Host "  Backed up replaced entries to $script:BackupDir" -ForegroundColor Green
+        Write-Host "  To restore one: delete the installed copy, then move it back from that folder." -ForegroundColor Gray
     }
 }
 
@@ -259,11 +317,11 @@ function Copy-ConfigFiles {
         $source = Join-Path $RepoDir $dir
         if (Test-Path $source) {
             $dest = Join-Path $ClaudeDir $dir
+            Move-ExistingEntry $dir
             if ($DryRun) {
                 Write-Host "  [DRY-RUN] would refresh $dir/" -ForegroundColor Yellow
                 continue
             }
-            if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
             Copy-Item $source $dest -Recurse
             Write-Host "  [OK] $dir/ 복사 완료" -ForegroundColor Gray
         }
@@ -279,11 +337,12 @@ function Copy-ConfigFiles {
         $source = Join-Path $RepoDir $file
         if (Test-Path $source) {
             $dest = Join-Path $ClaudeDir $file
+            Move-ExistingEntry $file
             if ($DryRun) {
                 Write-Host "  [DRY-RUN] would refresh $file" -ForegroundColor Yellow
                 continue
             }
-            Copy-Item $source $dest -Force
+            Copy-Item $source $dest
             Write-Host "  [OK] $file 복사 완료" -ForegroundColor Gray
         }
         else {
