@@ -172,6 +172,9 @@ jobs:
               sys.exit(1)
           EOF
 
+      - name: Validate agent MCP server names
+        run: python3 scripts/tests/test_agent_mcp_servers.py
+
       - name: Validate skills/*/SKILL.md description
         run: |
           python3 <<'EOF'

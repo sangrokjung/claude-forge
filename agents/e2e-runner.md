@@ -2,7 +2,7 @@
 name: e2e-runner
 description: |
   Use when creating, maintaining, or running E2E tests for critical user journeys (auth, payments, core features), or diagnosing memory leaks, console errors, and network waterfalls in flaky tests.
-tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "mcp__plugin_chrome-devtools-mcp_chrome-devtools__take_memory_snapshot", "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_console_messages", "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_network_requests"]
+tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "mcp__chrome-devtools__take_memory_snapshot", "mcp__chrome-devtools__list_console_messages", "mcp__chrome-devtools__list_network_requests"]
 skills: ["browser-use"]
 model: sonnet
 memory: project

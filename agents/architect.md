@@ -2,7 +2,7 @@
 name: architect
 description: |
   C4 다이어그램·ADR·Fitness Functions·기술 부채 스캔·의존성 분석·모듈 경계 설계 전문. Fowler, Brown C4, Newman, Vernon DDD 10구루 적용. Use proactively when 아키텍처 분석, C4 모델, ADR 작성, 기술 부채 스캔, 순환 의존성, 마이크로서비스 설계, 진화적 아키텍처 요청 시. 구현 계획은 planner, 코드 수정은 refactor-cleaner 사용.
-tools: ["Read", "Grep", "Glob", "Bash", "Write", "Edit", "WebSearch", "mcp__plugin_context7_context7__resolve-library-id", "mcp__plugin_context7_context7__query-docs"]
+tools: ["Read", "Grep", "Glob", "Bash", "Write", "Edit", "WebSearch", "mcp__context7__resolve-library-id", "mcp__context7__query-docs"]
 model: opus
 permissionMode: plan
 memory: project
