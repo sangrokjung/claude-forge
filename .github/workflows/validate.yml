@@ -615,6 +615,19 @@ jobs:
           python3 scripts/tests/test_emdash_check.py
           echo "::endgroup::"
 
+      # These three hooks block tool calls, and none of them had a suite.
+      - name: Guard hook suites
+        run: |
+          set -e
+          for suite in \
+              scripts/tests/test_db_guard.sh \
+              scripts/tests/test_output_secret_filter.sh \
+              scripts/tests/test_remote_command_guard.sh; do
+            echo "::group::${suite}"
+            bash "$suite"
+            echo "::endgroup::"
+          done
+
       - name: Bats suites (skipped when bats is unavailable)
         run: |
           if ! command -v bats >/dev/null 2>&1; then
